@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "author": "Code Alnaja7",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 40,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sonar",
+      "top": -155,
+      "left": 76,
+      "attrs": {
+        "distance": "120"
+      }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "screen",
+      "top": 317,
+      "left": 65,
+      "attrs": {
+        "pins": "i2c",
+        "i2cAddress": "0x27"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzz",
+      "top": -137,
+      "left": 270,
+      "attrs": {
+        "volume": "0.2"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "sonar:TRIG",
+      "uno:9",
+      "orange",
+      [
+        "v58",
+        "h0"
+      ]
+    ],
+    [
+      "sonar:ECHO",
+      "uno:10",
+      "blue",
+      [
+        "v39",
+        "h0"
+      ]
+    ],
+    [
+      "sonar:GND",
+      "uno:GND.1",
+      "black",
+      [
+        "v78",
+        "h0"
+      ]
+    ],
+    [
+      "sonar:VCC",
+      "uno:5V",
+      "red",
+      [
+        "v20",
+        "h-160",
+        "v307",
+        "h0"
+      ]
+    ],
+    [
+      "screen:GND",
+      "uno:GND.2",
+      "black",
+      [
+        "h-30",
+        "v-55",
+        "h0"
+      ]
+    ],
+    [
+      "screen:VCC",
+      "uno:5V",
+      "red",
+      [
+        "h-42",
+        "v-76",
+        "h0"
+      ]
+    ],
+    [
+      "screen:SDA",
+      "uno:A4",
+      "violet",
+      [
+        "h-18",
+        "v-62",
+        "h0"
+      ]
+    ],
+    [
+      "screen:SCL",
+      "uno:A5",
+      "blue",
+      [
+        "h-6",
+        "v-58",
+        "h0"
+      ]
+    ],
+    [
+      "buzz:1",
+      "uno:GND.1",
+      "black",
+      [
+        "v41",
+        "h0"
+      ]
+    ],
+    [
+      "buzz:2",
+      "uno:8",
+      "red",
+      [
+        "v64",
+        "h0"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}
