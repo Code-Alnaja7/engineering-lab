@@ -1,0 +1,20 @@
+# فريق كود النجاح. انسخ هاد الجزء على ملف config.yaml تبع Hermes، أو عبّيه من
+# Settings → Models → Subagents → Model routes. لا تحط مفتاحك هون.
+delegation:
+  backend: model_map
+  backends:
+    model_map:
+      options:
+        - name: gemini
+          description: Reads long lectures, PDFs, slides and videos. Writes summaries with page numbers.
+          provider: openrouter
+          model: google/gemini-3.7-flash
+        - name: chatgpt
+          description: Explains hard ideas step by step and solves worked examples.
+          provider: openrouter
+          model: openai/gpt-6-luna
+        - name: claude
+          description: "Builds and tests files: quizzes, web pages and code."
+          provider: openrouter
+          model: anthropic/claude-haiku-5.5
+      default: chatgpt
