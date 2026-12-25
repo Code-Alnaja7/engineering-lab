@@ -1,0 +1,15 @@
+{
+  "name": "TCS3200",
+  "author": "Code Alnaja7",
+  "pins": ["VCC", "GND", "OE", "OUT", "S3", "S2", "S1", "S0", "", "", "", "", "", "", "", ""],
+  "controls": [
+    {
+      "id": "piece",
+      "label": "1 red, 2 green, 3 blue, 4 white",
+      "type": "range",
+      "min": 1,
+      "max": 4,
+      "step": 1
+    }
+  ]
+}
