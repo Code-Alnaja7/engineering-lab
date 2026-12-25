@@ -1,0 +1,8 @@
+{
+  "name": "MQ-7",
+  "author": "Code Alnaja7",
+  "pins": ["VCC", "GND", "AO", "HEAT"],
+  "controls": [
+    {"id": "co", "label": "Carbon monoxide (ppm)", "type": "range", "min": 0, "max": 400, "step": 10}
+  ]
+}
