@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سيارتي بتحكي</string>
+    <color name="night">#05201A</color>
+    <color name="top">#0F5742</color>
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@color/top</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="android:colorAccent">#FFC043</item>
+    </style>
+</resources>

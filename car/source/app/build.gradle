@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+// The page's own signing key stays off GitHub. Without it the app is signed with your computer's test key and works the same.
+def keys = new Properties()
+def keyFile = System.getenv('SAYYARTI_KEYS')
+if (keyFile && new File(keyFile).exists()) new File(keyFile).withInputStream { keys.load(it) }
+
+android {
+    namespace 'com.codealnaja7.sayyarti'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'com.codealnaja7.sayyarti'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs { page { if (!keys.isEmpty()) { storeFile new File(keys.file); storePassword keys.password; keyAlias keys.alias; keyPassword keys.password } } }
+    buildTypes { release { minifyEnabled false; signingConfig keys.isEmpty() ? signingConfigs.debug : signingConfigs.page } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}

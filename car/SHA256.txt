@@ -1,0 +1,7 @@
+2f0b9c00e7797e5a4190ac935907a5474790db5d04f89ddb9ba13e30216d9fa1  sayyarti.apk
+9a7f2d347caaae6b28bc9f8898934d23faaa0caba0766f09f6dd74b5562ef4d0  sayyarti-laptop.zip
+108b777c00e009b9b0639d55ef4124b90bfbb9af378339ec5ab538fa39175e5a  Sayyarti.exe
+4eeef2292cf57b76f82d6d37299d8289cd773ddae54eeed4868b14202ed00151  sayyarti-laptop.html
+
+signing certificate of sayyarti.apk (CN=Code.Alnaja7), SHA-256:
+27575ac3a18e0072a4f3e27ccccbb977c4d8b5debe37b32421231633fcebe102
