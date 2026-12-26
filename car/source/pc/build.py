@@ -1,6 +1,7 @@
 """Builds the two laptop versions:  py pc/build.py
 build/Sayyarti.exe: the Windows program, made with the C# compiler that is part of Windows. It speaks with every reader, Wi-Fi included.
 build/sayyarti-laptop.html: one page for Chrome or Edge on Windows or a Mac, nothing to install. It speaks with Bluetooth and USB readers.
+build/site: the same page as a website, with online.js for whoever opens the link on a phone.
 The screens are the phone app's own files. Only the sentences that speak about a phone are changed here, and the build stops if one of them cannot be found."""
 import base64, hashlib, os, re, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); WEB = os.path.join(HERE, '..', 'app', 'src', 'main', 'assets'); OUT = os.path.join(HERE, 'build'); os.makedirs(OUT + '/web', exist_ok=True)
@@ -63,13 +64,32 @@ for n in names:
 for n in ('pc.js', 'icon.png'): shutil.copyfile(os.path.join(HERE, n), OUT + '/web/' + n)
 
 # ---------- the page: everything in one file, and only the scripts written here may run in it
-P = screens(PAGE); b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode(); js = {n: P[n] for n in P if n.endswith('.js')}; js['web.js'] = open(os.path.join(HERE, 'web.js'), encoding='utf8').read(); page = P['index.html']; marks = []
-def inline(m): t = '\n' + js[m.group(1)].replace('\r', ''); assert '</script' not in t.lower(), m.group(1); marks.append("'sha256-%s'" % base64.b64encode(hashlib.sha256(t.encode('utf8')).digest()).decode()); return '<script>' + t + '</script>'
-page = re.sub(r'<script src="([^"]+)"></script>', inline, page); css = P['style.css'].replace('url(Alexandria.ttf)', 'url(data:font/ttf;base64,%s)' % b64(os.path.join(WEB, 'Alexandria.ttf')))
-rule = "default-src 'none'; script-src %s; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'" % ' '.join(marks)
-page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="%s"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:image/png;base64,%s">' % (rule, b64(os.path.join(HERE, 'icon.png')))).replace('<link rel="stylesheet" href="style.css">', '<style>\n' + css + '</style>')
-page = page.replace('<html ', '<!-- «سيارتي بتحكي» for a laptop, by Code.Alnaja7. Open it in Chrome or Edge. The font is Alexandria, under the SIL Open Font License 1.1 (OFL.txt). -->\n<html ', 1); assert 'src="' not in page.split('<script>')[0].replace('src="data:', '')
-open(os.path.join(OUT, 'sayyarti-laptop.html'), 'w', encoding='utf8', newline='\n').write(page); print('page', os.path.getsize(os.path.join(OUT, 'sayyarti-laptop.html')))
+b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
+def onefile(P, page, more=(), head='', style=''):
+    js = {n: P[n] for n in P if n.endswith('.js')}; marks = []
+    for n in ('web.js',) + tuple(more): js[n] = open(os.path.join(HERE, n), encoding='utf8').read()
+    def inline(m): t = '\n' + js[m.group(1)].replace('\r', ''); assert '</script' not in t.lower(), m.group(1); marks.append("'sha256-%s'" % base64.b64encode(hashlib.sha256(t.encode('utf8')).digest()).decode()); return '<script>' + t + '</script>'
+    page = re.sub(r'<script src="([^"]+)"></script>', inline, page); css = P['style.css'].replace('url(Alexandria.ttf)', 'url(data:font/ttf;base64,%s)' % b64(os.path.join(WEB, 'Alexandria.ttf'))) + style
+    rule = "default-src 'none'; script-src %s; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'" % ' '.join(marks)
+    page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="%s"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:image/png;base64,%s">' % (rule, b64(os.path.join(HERE, 'icon.png'))) + head).replace('<link rel="stylesheet" href="style.css">', '<style>\n' + css + '</style>')
+    page = page.replace('<html ', '<!-- «سيارتي بتحكي» for a laptop, by Code.Alnaja7. Open it in Chrome or Edge. The font is Alexandria, under the SIL Open Font License 1.1 (OFL.txt). -->\n<html ', 1); assert 'src="' not in page.split('<script>')[0].replace('src="data:', ''); return page
+P = screens(PAGE); open(os.path.join(OUT, 'sayyarti-laptop.html'), 'w', encoding='utf8', newline='\n').write(onefile(P, P['index.html'])); print('page', os.path.getsize(os.path.join(OUT, 'sayyarti-laptop.html')))
+
+# ---------- the same page as a website (build/site): nothing to download, a card for the chat apps, and a clear word for whoever opens it on a phone
+SITE = 'https://code-alnaja7.github.io/engineering-lab/car/'; GUIDE = 'https://github.com/Code-Alnaja7/engineering-lab/tree/main/car'; ABOUT = 'اقرأ أعطال سيارتك بالعربي من اللابتوب، ببلاش وبدون تثبيت. من كود النجاح.'
+CARD = ''.join('<meta property="og:%s" content="%s">' % q for q in (('type', 'website'), ('locale', 'ar_JO'), ('site_name', 'Code.Alnaja7'), ('title', 'سيارتي بتحكي'), ('description', ABOUT), ('url', SITE), ('image', SITE + 'preview.jpg'), ('image:width', '1200'), ('image:height', '630'))) + '<meta name="twitter:card" content="summary_large_image"><meta name="description" content="%s"><meta name="theme-color" content="#0E523E"><link rel="canonical" href="%s">' % (ABOUT, SITE)
+LINK = '<a %shref="' + GUIDE + '" target="_blank" rel="noopener">%s</a>'
+ONLINE = [
+ ('<p class="note">التطبيق بيقرأ بس. ما بيمسح ولا بيغيّر إشي بسيارتك.</p>', '<p class="note"><span>التطبيق بيقرأ بس. ما بيمسح ولا بيغيّر إشي بسيارتك.</span><br>' + LINK % ('', 'أول مرة؟ شوف أي قطعة تشتري وكيف تشبكها') + '</p>'),
+ ('بتلاقيه بنفس المكان اللي نزّلت منه هاي الصفحة.</li></ol>', 'بتلاقيه بملف <bdi dir="ltr">sayyarti-laptop.zip</bdi>.</li></ol>\n    ' + LINK % ('class="big mint" ', '<span>صفحة التنزيل</span>')),
+ ('<script src="app.js"></script>', '<script src="app.js"></script><script src="online.js"></script>')]
+site = P['index.html']
+for a, b in ONLINE: assert site.count(a) == 1, a; site = site.replace(a, b)
+D = os.path.join(OUT, 'site'); os.makedirs(D + '/car', exist_ok=True); open(D + '/car/index.html', 'w', encoding='utf8', newline='\n').write(onefile(P, site, ('online.js',), CARD, '.note a { color: var(--mint); font-weight: 700; line-height: 2.4; } a.big { text-decoration: none; } .bubble p { text-wrap: balance; }\n'))
+for a, b in ((os.path.join(WEB, 'OFL.txt'), 'OFL.txt'), (os.path.join(HERE, 'preview.jpg'), 'preview.jpg')): shutil.copyfile(a, D + '/car/' + b)
+open(D + '/.nojekyll', 'w').close(); HUB = GUIDE.split('/tree/')[0]
+open(D + '/index.html', 'w', encoding='utf8', newline='\n').write('<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كود النجاح</title><meta http-equiv="refresh" content="0; url=%s"></head><body style="font:18px/1.8 sans-serif;padding:24px"><a href="%s">مشاريع كود النجاح على GitHub</a></body></html>\n' % (HUB, HUB))
+open(D + '/README.md', 'w', encoding='utf8', newline='\n').write('This branch is the website %s\nIt is made by `car/source/pc/build.py` on the branch `main`: change it there, not here.\n' % SITE); print('site', os.path.getsize(D + '/car/index.html'))
 if 'page' in sys.argv: sys.exit()
 
 # ---------- the Windows program
